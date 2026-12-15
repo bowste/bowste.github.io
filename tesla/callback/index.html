@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesla authorization</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f5f5f7; color: #1d1d1f; margin: 0; padding: 24px; display: flex; justify-content: center; }
+  main { background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.08); padding: 28px; max-width: 560px; width: 100%; margin-top: 40px; }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  p { line-height: 1.5; }
+  .row { display: flex; gap: 8px; align-items: stretch; margin: 16px 0; }
+  #code { flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; padding: 10px 12px; border: 1px solid #d2d2d7; border-radius: 8px; background: #fafafa; word-break: break-all; }
+  button { padding: 10px 18px; border: 0; border-radius: 8px; background: #e82127; color: #fff; font-size: 15px; cursor: pointer; }
+  button:disabled { background: #b0b0b5; cursor: default; }
+  .error { color: #b00020; background: #fdecea; border-radius: 8px; padding: 12px; }
+  .muted { color: #6e6e73; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tesla authorization</h1>
+  <div id="content"></div>
+</main>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var content = document.getElementById("content");
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  var err = params.get("error");
+  if (err) {
+    var desc = params.get("error_description");
+    content.appendChild(el("p", "error", "Authorization failed: " + err + (desc ? " (" + desc + ")" : "")));
+    content.appendChild(el("p", "muted", "Please go back to Cabin Commander and ask for a new authorization link."));
+    return;
+  }
+  var code = params.get("code");
+  if (!code) {
+    content.appendChild(el("p", "muted", "No authorization code found. Please use the authorization link from Cabin Commander."));
+    return;
+  }
+  content.appendChild(el("p", null, "Your authorization code is:"));
+  var row = el("div", "row");
+  var box = el("input");
+  box.id = "code";
+  box.type = "text";
+  box.readOnly = true;
+  box.value = code;
+  var btn = el("button", null, "Copy");
+  btn.type = "button";
+  btn.addEventListener("click", function () {
+    function done() { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 2000); }
+    function fallback() { box.select(); try { document.execCommand("copy"); done(); } catch (e) {} }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+  row.appendChild(box);
+  row.appendChild(btn);
+  content.appendChild(row);
+  content.appendChild(el("p", null, "Copy this code and paste it back to Cabin Commander to finish connecting your Tesla."));
+})();
+</script>
+</body>
+</html>
