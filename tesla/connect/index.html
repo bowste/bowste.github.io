@@ -1,19 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connect Tesla</title>
-<style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f5f5f7; color: #1d1d1f; margin: 0; padding: 24px; display: flex; justify-content: center; }
-  main { background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.08); padding: 28px; max-width: 560px; width: 100%; margin-top: 40px; }
-  h1 { font-size: 22px; margin: 0 0 12px; }
-</style>
-</head>
-<body>
-<main>
-  <h1>Connect Tesla</h1>
-  <p>Authorization link coming soon</p>
-</main>
-</body>
-</html>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect Tesla</title>
+<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 16px;line-height:1.5}input{width:100%;padding:10px;font-size:16px;box-sizing:border-box}button{margin-top:12px;padding:12px 18px;font-size:16px;cursor:pointer}</style></head><body>
+<h1>Connect your Tesla</h1>
+<p>Paste the <b>Client ID</b> from your Tesla Developer app below, then press Continue. It stays in your browser and is only sent to Tesla's sign-in page.</p>
+<input id="cid" placeholder="Client ID" autocomplete="off">
+<button onclick="go()">Continue to Tesla sign-in</button>
+<script>
+function go(){var c=document.getElementById('cid').value.trim();if(!c){alert('Paste your Client ID first');return;}
+var st=new URLSearchParams(location.search).get('state')||'';
+var u='https://auth.tesla.com/oauth2/v3/authorize?response_type=code&client_id='+encodeURIComponent(c)+'&redirect_uri='+encodeURIComponent('https://bowste.github.io/tesla/callback')+'&scope='+encodeURIComponent('openid offline_access vehicle_device_data vehicle_location vehicle_cmds vehicle_charging_cmds')+'&state='+encodeURIComponent(st)+'&prompt_missing_scopes=true';
+location.href=u;}
+</script></body></html>
